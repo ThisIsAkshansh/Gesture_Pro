@@ -1,32 +1,52 @@
-# Aadi GestureMouse Pro
+# Aadi GestureMouse Pro (`Gesture_Pro`)
 
-GestureMouse Pro is an original project by **AKSHANSH**.
+A hands-free **macOS computer-vision and offline voice desktop controller** that translates webcam hand landmarks, eye blinks, and `"Hey Aadi"` voice commands into native macOS cursor movement, clicks, and scrolling.
 
-The application includes an in-app `AKSHANSH // ORIGINAL AUTHOR` watermark as an attribution marker. Please preserve this attribution when redistributing or building on the project, and credit AKSHANSH in derivative work.
+## Screenshot
 
-## Voice setup
+> `[EDIT_ME: Add an Impact Mode / OpenCV HUD screenshot at ./docs/screenshot.png]`
 
-Install the offline voice dependencies and download the small English Vosk model into `models/vosk-model-small-en-us-0.15`. Then run the app:
+## What It Does
 
-```bash
-./.venv/bin/python app.py
-```
+- **Hand & Eye Tracking:** Uses MediaPipe Tasks (`HandLandmarker` & `FaceLandmarker`) with OpenCV (`tracker.py`, `face_tracker.py`) for real-time hand gesture and eye-blink detection.
+- **Native macOS Control:** Dispatches low-latency cursor movement, clicks, drags, and scroll wheel events via macOS `Quartz` (`mouse.py`).
+- **7 Operating Modes (`settings.py`, `gesture_engine.py`):** `HAND`, `EYE`, `HYBRID`, `PRESENTATION`, `GAMING`, `PRODUCTIVITY`, and `JARVIS`.
+- **Offline Voice Assistant (`"Hey Aadi"`):** Powered by Vosk (`models/vosk-model-small-en-us-0.15`) and `sounddevice` with confirmation-gated system commands.
+- **HUD & Impact Demo Mode (`renderer.py`, `aadi_hud.py`, `impact_mode.py`):** Draws live landmark/iris overlays and tracks a 4-step demo sequence (`TRACKING` → `LEFT CLICK` → `DRAG START` → `DRAG END`).
 
-The command center starts the camera, gesture controls, and microphone. On macOS, grant Camera, Microphone, and Accessibility permission to Python when prompted. Say `Hey Aadi` before a request, for example:
+## Tech Stack
 
-- `Hey Aadi, open Safari`
-- `Hey Aadi, search for today's weather`
-- `Hey Aadi, set volume to 40`
-- `Hey Aadi, open Downloads`
-- `Hey Aadi, write Hello, this is a dictated note` (then say `Hey Aadi, confirm`)
-- `Hey Aadi, help me`
+- **Language & Platform:** Python 3.13, macOS (Apple Silicon / Quartz `CGEvent`)
+- **Computer Vision:** OpenCV (`cv2`), MediaPipe Tasks API
+- **Voice & Audio:** Vosk (offline speech recognition), `sounddevice`
 
-Aadi speaks its replies. Dictated text is pasted into the currently focused app after confirmation, so focus the intended text field first. Protected actions require a separate `Hey Aadi, confirm` or can be cancelled with `Hey Aadi, cancel`. Voice commands use an explicit allowlist; unrecognized requests are not executed as arbitrary computer or shell commands. Press `V` to pause/resume voice, `G` to pause/resume gestures, and `Esc` or `Q` to exit. Run `./.venv/bin/python -m aadi_ai --doctor` to check local dependencies and the Vosk model.
+## How to Run
 
-## Judge-ready demo
+> **Repository note:** `app.py` and `aadi.py` currently import `aadi_ai`, and `models/` assets (`vosk-model-small-en-us-0.15`, `hand_landmarker.task`, `face_landmarker.task`) are excluded from the repository — `[EDIT_ME: push missing aadi_ai package / model download instructions]`.
 
-Start the camera app with `./.venv/bin/python app.py`. Impact Mode is enabled in
-the HUD by default. Complete the visible proof sequence with your hand:
-`TRACKING`, `LEFT CLICK`, `DRAG START`, and `DRAG END`. Press `D` to hide or show
-the panel and `R` to reset it between demos. The 100% proof score makes the
-accessibility value legible without a presenter narrating every step.
+1. **Create a virtual environment and install dependencies:**
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   pip install opencv-python mediapipe pyobjc-framework-Quartz
+   ```
+
+2. **Place required models inside `models/`:**
+   - `models/hand_landmarker.task`
+   - `models/face_landmarker.task`
+   - `models/vosk-model-small-en-us-0.15`
+
+3. **Grant macOS permissions** (Camera, Microphone, and Accessibility for your terminal/Python binary) and run diagnostics / launch:
+   ```bash
+   ./.venv/bin/python -m aadi_ai --doctor
+   ./.venv/bin/python app.py
+   ```
+
+### Hotkeys
+
+- `V` — Toggle voice listening
+- `G` — Toggle gesture tracking
+- `D` — Toggle debug/HUD overlay
+- `R` — Reset Impact Mode demo sequence
+- `Esc` / `Q` — Quit
